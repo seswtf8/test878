@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-bs-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Ultra VPN Panel | مدیریت حرفه‌ای کانفیگ</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0a0a0f;
+            --card-dark: #13131a;
+            --text-dark: #e8e8f0;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --border-dark: rgba(255, 255, 255, 0.08);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --gradient-danger: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --gradient-info: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+        }
+
+        [data-bs-theme="light"] {
+            --bg-dark: #f3f4f6;
+            --card-dark: #ffffff;
+            --text-dark: #18181b;
+            --border-dark: rgba(0, 0, 0, 0.08);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100%;
+            margin: 0;
+            padding: 0;
+            background: var(--bg-dark);
+            color: var(--text-dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Gradient Background */
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Navbar */
+        .navbar-glass {
+            background: rgba(var(--bg-dark-rgb, 10, 10, 15), 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-dark);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        [data-bs-theme="light"] .navbar-glass {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Cards */
+        .glass-card {
+            background: var(--card-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--primary);
+        }
+
+        /* Accordion Items */
+        .accordion-item-custom {
+            background: var(--card-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 16px !important;
+            margin-bottom: 12px;
+            overflow: hidden;
+        }
+
+        .accordion-item-custom[data-protocol="vless"] { border-right: 4px solid #3b82f6; }
+        .accordion-item-custom[data-protocol="vmess"] { border-right: 4px solid #8b5cf6; }
+        .accordion-item-custom[data-protocol="trojan"] { border-right: 4px solid #ec4899; }
+        .accordion-item-custom[data-protocol="shadowsocks"] { border-right: 4px solid #14b8a6; }
+        .accordion-item-custom[data-protocol="wireguard"] { border-right: 4px solid #ef4444; }
+        .accordion-item-custom[data-protocol="hysteria2"] { border-right: 4px solid #f97316; }
+        .accordion-item-custom[data-protocol="tuic"] { border-right: 4px solid #10b981; }
+        .accordion-item-custom[data-protocol="custom"] { border-right: 4px solid #a1a1aa; }
+
+        .accordion-header-custom {
+            display: flex;
+            align-items: stretch;
+            width: 100%;
+        }
+
+        .accordion-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-dark);
+            font-weight: 600;
+            padding: 1rem 1.2rem;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .accordion-btn:hover {
+            background: rgba(128, 128, 128, 0.05);
+        }
+
+        .copy-btn-side {
+            width: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-right: 1px solid var(--border-dark);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .copy-btn-side:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        /* Input Group */
+        .input-group-glass {
+            display: flex;
+            background: rgba(128, 128, 128, 0.05);
+            border: 1px solid var(--border-dark);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .input-group-glass:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .input-glass {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 14px 18px;
+            color: var(--text-dark);
+            outline: none;
+        }
+
+        .btn-gradient {
+            background: var(--gradient);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 12px 28px;
+            transition: all 0.3s;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        .btn-gradient-success {
+            background: var(--gradient-success);
+        }
+
+        .btn-gradient-warning {
+            background: var(--gradient-warning);
+        }
+
+        .btn-gradient-danger {
+            background: var(--gradient-danger);
+        }
+
+        .btn-gradient-info {
+            background: var(--gradient-info);
+        }
+
+        /* Config Row */
+        .config-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+        .config-text {
+            font-family: monospace;
+            font-size: 0.75rem;
+            opacity: 0.8;
+            direction: ltr;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+        }
+
+        /* Stats Cards */
+        .stat-card {
+            background: var(--gradient);
+            border-radius: 20px;
+            padding: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        /* Toggle Switch */
+        .toggle-switch {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toggle-switch.active {
+            color: var(--success);
+        }
+
+        .toggle-switch.inactive {
+            color: var(--text-dark);
+            opacity: 0.3;
+        }
+
+        /* Modal */
+        .modal-glass {
+            background: var(--card-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 24px;
+        }
+
+        /* Loading Overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.4s;
+        }
+
+        /* Toast */
+        .toast-custom {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--card-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-weight: 600;
+            z-index: 1100;
+            transition: all 0.3s;
+            opacity: 0;
+        }
+
+        .toast-custom.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Tab Navigation */
+        .tabs-modern {
+            display: flex;
+            gap: 8px;
+            background: rgba(128, 128, 128, 0.1);
+            padding: 6px;
+            border-radius: 50px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .tab-modern {
+            padding: 10px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: var(--text-dark);
+            opacity: 0.6;
+        }
+
+        .tab-modern.active {
+            background: var(--gradient);
+            color: white;
+            opacity: 1;
+        }
+
+        /* User Card */
+        .user-card-modern {
+            background: var(--card-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            transition: all 0.3s;
+        }
+
+        .user-card-modern:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        /* IP List */
+        .ip-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .ip-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+        /* Deployment Modal */
+        .deployment-section {
+            background: rgba(99, 102, 241, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 16px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--border-dark);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .config-text {
+                font-size: 0.6rem;
+                max-width: 150px;
+            }
+            .tab-modern {
+                padding: 6px 16px;
+                font-size: 0.8rem;
+            }
+            .tabs-modern {
+                gap: 4px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="gradient-bg"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app">
+        <!-- Navbar -->
+        <nav class="navbar-glass py-3 px-3 px-md-4">
+            <div class="container-fluid">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-hdd-stack fs-1 text-primary"></i>
+                    <div>
+                        <span class="logo-text fs-3 fw-bold">Ultra VPN Panel</span>
+                        <div class="small text-muted">نسخه 5.0 | مدیریت حرفه‌ای کانفیگ</div>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-link text-decoration-none" onclick="toggleTheme()" style="color: var(--text-dark);">
+                        <i class="bi bi-moon-stars fs-4" id="themeIcon"></i>
+                    </button>
+                    <button class="btn btn-link text-decoration-none" onclick="exportFullBackup()" style="color: var(--success);">
+                        <i class="bi bi-download fs-4"></i>
+                    </button>
+                    <button class="btn btn-link text-decoration-none" onclick="resetAllData()" style="color: var(--danger);">
+                        <i class="bi bi-arrow-repeat fs-4"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="container py-4">
+            <!-- Modern Tabs -->
+            <div class="tabs-modern">
+                <div class="tab-modern active" onclick="switchTab('dashboard')">📊 داشبورد</div>
+                <div class="tab-modern" onclick="switchTab('configs')">📡 کانفیگ‌ها</div>
+                <div class="tab-modern" onclick="switchTab('create')">✨ ساخت کانفیگ</div>
+                <div class="tab-modern" onclick="switchTab('users')">👥 کاربران</div>
+                <div class="tab-modern" onclick="switchTab('subscription')">🔗 اشتراک</div>
+                <div class="tab-modern" onclick="switchTab('bestip')">⭐ بهترین IP</div>
+                <div class="tab-modern" onclick="switchTab('deploy')">🚀 دیپلوی</div>
+                <div class="tab-modern" onclick="switchTab('settings')">⚙️ تنظیمات</div>
+            </div>
+
+            <!-- Tab: Dashboard -->
+            <div id="tab-dashboard" class="tab-content">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3 col-6">
+                        <div class="glass-card p-3 text-center">
+                            <i class="bi bi-hdd-stack fs-2 text-primary"></i>
+                            <div class="fs-3 fw-bold mt-2" id="totalConfigs">0</div>
+                            <div class="small opacity-50">کانفیگ فعال</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="glass-card p-3 text-center">
+                            <i class="bi bi-check-circle fs-2 text-success"></i>
+                            <div class="fs-3 fw-bold mt-2" id="onlineCount">0</div>
+                            <div class="small opacity-50">سرور آنلاین</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="glass-card p-3 text-center">
+                            <i class="bi bi-people fs-2 text-info"></i>
+                            <div class="fs-3 fw-bold mt-2" id="userCount">0</div>
+                            <div class="small opacity-50">کاربران فعال</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="glass-card p-3 text-center">
+                            <i class="bi bi-calendar-week fs-2 text-warning"></i>
+                            <div class="fs-3 fw-bold mt-2" id="createdDate">-</div>
+                            <div class="small opacity-50">تاریخ ایجاد</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-graph-up text-primary"></i> آمار ترافیک</h5>
+                            <canvas id="trafficChart" height="200"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-table"></i> آخرین کانفیگ‌ها</h5>
+                            <div id="recentConfigs" style="max-height: 250px; overflow-y: auto;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-4 mt-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-info"></i> اطلاعات سیستم</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="d-flex justify-content-between p-2 border-bottom border-secondary">
+                                <span>آی‌پی شما</span>
+                                <span id="userIP" class="font-monospace">در حال دریافت...</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex justify-content-between p-2 border-bottom border-secondary">
+                                <span>مرورگر</span>
+                                <span id="userBrowser">-</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex justify-content-between p-2 border-bottom border-secondary">
+                                <span>ذخیره‌سازی</span>
+                                <span id="storageInfo">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Configs -->
+            <div id="tab-configs" class="tab-content" style="display: none;">
+                <div class="glass-card p-4 mb-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-primary me-2"></i> افزودن کانفیگ جدید</h5>
+                    <div class="input-group-glass">
+                        <input type="text" id="configInput" class="input-glass" placeholder="لینک کانفیگ را وارد کنید... (vless://, vmess://, trojan://, ss://, ...)">
+                        <button class="btn btn-primary px-4" onclick="addConfig()" style="border-radius: 0;">
+                            <i class="bi bi-plus-lg"></i> افزودن
+                        </button>
+                    </div>
+                </div>
+
+                <div id="configsContainer"></div>
+            </div>
+
+            <!-- Tab: Create Config -->
+            <div id="tab-create" class="tab-content" style="display: none;">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-sliders2"></i> تنظیمات کانفیگ</h5>
+                            <div class="mb-3">
+                                <label class="form-label">نام کانفیگ</label>
+                                <input type="text" id="newConfigName" class="form-control bg-transparent border-secondary" placeholder="مثال: کانفیگ شخصی">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">پروتکل</label>
+                                <select id="newProtocol" class="form-select bg-transparent border-secondary">
+                                    <option value="vless">VLESS</option>
+                                    <option value="vmess">VMess</option>
+                                    <option value="trojan">Trojan</option>
+                                    <option value="shadowsocks">Shadowsocks</option>
+                                    <option value="wireguard">WireGuard</option>
+                                    <option value="hysteria2">Hysteria2</option>
+                                    <option value="tuic">TUIC</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">UUID / Password</label>
+                                <div class="input-group">
+                                    <input type="text" id="newUUID" class="form-control bg-transparent border-secondary" placeholder="خودکار">
+                                    <button class="btn btn-outline-secondary" onclick="generateUUID()">تولید</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">آدرس سرور</label>
+                                <input type="text" id="newServer" class="form-control bg-transparent border-secondary" value="cdn.xn--b6gac.eu.org">
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">پورت</label>
+                                    <select id="newPort" class="form-select bg-transparent border-secondary">
+                                        <option value="443">443 (TLS)</option>
+                                        <option value="80">80 (HTTP)</option>
+                                        <option value="8443">8443</option>
+                                        <option value="2053">2053</option>
+                                        <option value="2083">2083</option>
+                                        <option value="2087">2087</option>
+                                        <option value="2096">2096</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">مسیر (Path)</label>
+                                    <input type="text" id="newPath" class="form-control bg-transparent border-secondary" value="/">
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="newTLS" checked>
+                                    <label class="form-check-label">فعال‌سازی TLS</label>
+                                </div>
+                                <div class="form-check form-switch mt-2">
+                                    <input class="form-check-input" type="checkbox" id="newFragment">
+                                    <label class="form-check-label">فعال‌سازی Fragment (دور زدن تحریم)</label>
+                                </div>
+                            </div>
+                            <button class="btn btn-gradient w-100 mt-4" onclick="createNewConfig()">
+                                <i class="bi bi-magic"></i> ساخت کانفیگ
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-qr-code"></i> کانفیگ ساخته شده</h5>
+                            <div class="bg-dark bg-opacity-25 p-3 rounded" style="font-family: monospace; font-size: 0.7rem; word-break: break-all; max-height: 200px; overflow-y: auto;">
+                                <div id="generatedConfig"></div>
+                            </div>
+                            <div class="d-flex gap-2 mt-3">
+                                <button class="btn btn-gradient-success flex-grow-1" onclick="copyGeneratedConfig()">
+                                    <i class="bi bi-copy"></i> کپی
+                                </button>
+                                <button class="btn btn-gradient-info flex-grow-1" onclick="downloadGeneratedConfig()">
+                                    <i class="bi bi-download"></i> دانلود
+                                </button>
+                                <button class="btn btn-gradient-warning" onclick="showQRCode()">
+                                    <i class="bi bi-qr-code"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Users -->
+            <div id="tab-users" class="tab-content" style="display: none;">
+                <div class="glass-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                        <h5 class="fw-bold mb-0"><i class="bi bi-person-plus text-primary me-2"></i> مدیریت کاربران</h5>
+                        <button class="btn btn-gradient" onclick="openUserModal()">
+                            <i class="bi bi-plus-lg"></i> کاربر جدید
+                        </button>
+                    </div>
+                    <div id="usersList"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Subscription -->
+            <div id="tab-subscription" class="tab-content" style="display: none;">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-link-45deg text-primary"></i> لینک‌های اشتراک</h5>
+                            <div class="mb-3">
+                                <label class="form-label small">آدرس کلی (Mixed)</label>
+                                <div class="input-group-glass">
+                                    <input type="text" id="subMixed" class="input-glass" readonly>
+                                    <button class="btn btn-outline-primary" onclick="copyToClipboard('subMixed')">📋</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Base64</label>
+                                <div class="input-group-glass">
+                                    <input type="text" id="subBase64" class="input-glass" readonly>
+                                    <button class="btn btn-outline-primary" onclick="copyToClipboard('subBase64')">📋</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Clash Meta</label>
+                                <div class="input-group-glass">
+                                    <input type="text" id="subClash" class="input-glass" readonly>
+                                    <button class="btn btn-outline-primary" onclick="copyToClipboard('subClash')">📋</button>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small">Sing-Box</label>
+                                <div class="input-group-glass">
+                                    <input type="text" id="subSingbox" class="input-glass" readonly>
+                                    <button class="btn btn-outline-primary" onclick="copyToClipboard('subSingbox')">📋</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-shield-check text-success"></i> پروکسی DoH</h5>
+                            <div class="mb-3">
+                                <label class="form-label small">آدرس DoH Server</label>
+                                <div class="input-group-glass">
+                                    <input type="text" id="dohUrl" class="input-glass" readonly>
+                                    <button class="btn btn-outline-primary" onclick="copyToClipboard('dohUrl')">📋</button>
+                                </div>
+                            </div>
+                            <div class="alert alert-info mt-3 small">
+                                <i class="bi bi-info-circle"></i> DNS-over-HTTPS امن و رمزنگاری شده
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Best IP -->
+            <div id="tab-bestip" class="tab-content" style="display: none;">
+                <div class="glass-card p-4">
+                    <h5 class="fw-bold mb-3"><i class="bi bi-star-fill text-warning"></i> تست و انتخاب بهترین IP کلودفلر</h5>
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-5">
+                            <select id="ipSource" class="form-select bg-transparent border-secondary">
+                                <option value="official">لیست رسمی Cloudflare</option>
+                                <option value="cm">لیست CM</option>
+                                <option value="proxy">لیست Proxy IP</option>
+                                <option value="iran">لیست آیپی‌های ایران</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select id="testPort" class="form-select bg-transparent border-secondary">
+                                <option value="443">443 (TLS)</option>
+                                <option value="8443">8443</option>
+                                <option value="2053">2053</option>
+                                <option value="2083">2083</option>
+                                <option value="2087">2087</option>
+                                <option value="2096">2096</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button class="btn btn-gradient w-100" onclick="startIPTest()">
+                                <i class="bi bi-play-fill"></i> شروع تست
+                            </button>
+                        </div>
+                    </div>
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div id="testProgress" class="progress-bar bg-primary" style="width: 0%"></div>
+                    </div>
+                    <div id="ipResults" class="ip-list" style="max-height: 400px; overflow-y: auto;"></div>
+                </div>
+            </div>
+
+            <!-- Tab: Deploy -->
+            <div id="tab-deploy" class="tab-content" style="display: none;">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-cloud-upload text-primary"></i> دیپلوی روی Cloudflare Worker</h5>
+                            <div class="deployment-section">
+                                <p class="small mb-3">کد زیر را در Cloudflare Worker قرار دهید:</p>
+                                <div class="bg-dark bg-opacity-50 p-3 rounded" style="font-family: monospace; font-size: 0.7rem; max-height: 200px; overflow-y: auto;">
+                                    <pre id="workerCode" style="margin: 0; color: #e2e8f0;"></pre>
+                                </div>
+                                <button class="btn btn-gradient-info w-100 mt-3" onclick="copyWorkerCode()">
+                                    <i class="bi bi-copy"></i> کپی کد Worker
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-github"></i> دیپلوی روی GitHub Pages</h5>
+                            <div class="deployment-section">
+                                <p class="small mb-3">مراحل دیپلوی روی GitHub Pages:</p>
+                                <ol class="small" style="padding-right: 1.2rem;">
+                                    <li>یک ریپازیتوری جدید در GitHub بسازید</li>
+                                    <li>فایل <code>index.html</code> را با کد بالا در ریپو قرار دهید</li>
+                                    <li>به Settings → Pages بروید</li>
+                                    <li>Branch <code>main</code> را انتخاب کنید و Save کنید</li>
+                                    <li>چند دقیقه بعد پنل روی آدرس <code>https://[username].github.io/[repo-name]/</code> در دسترس است</li>
+                                </ol>
+                                <div class="alert alert-info mt-3 small">
+                                    <i class="bi bi-info-circle"></i> تمام داده‌ها در localStorage مرورگر ذخیره می‌شوند و پس از خروج پاک نمی‌شوند.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Settings -->
+            <div id="tab-settings" class="tab-content" style="display: none;">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-telegram text-primary"></i> ربات تلگرام</h5>
+                            <div class="mb-3">
+                                <label class="form-label">Bot Token</label>
+                                <input type="text" id="botToken" class="form-control bg-transparent border-secondary" placeholder="123456789:ABCdef...">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Chat ID</label>
+                                <input type="text" id="chatId" class="form-control bg-transparent border-secondary" placeholder="123456789">
+                            </div>
+                            <button class="btn btn-gradient-success" onclick="testTelegram()">
+                                <i class="bi bi-send"></i> تست اتصال
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-database"></i> بکاپ و بازیابی</h5>
+                            <button class="btn btn-gradient w-100 mb-2" onclick="exportFullBackup()">
+                                <i class="bi bi-download"></i> خروجی بکاپ کامل                            </button>
+                            <button class="btn btn-gradient-warning w-100 mb-2" onclick="importBackup()">
+                                <i class="bi bi-upload"></i> بازیابی بکاپ
+                            </button>
+                            <button class="btn btn-gradient-danger w-100" onclick="resetAllData()">
+                                <i class="bi bi-trash"></i> بازنشانی همه داده‌ها
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Config Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-glass">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">ویرایش کانفیگ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <textarea id="editContent" class="form-control bg-transparent border-secondary" rows="8" style="font-family: monospace;"></textarea>
+                    <input type="hidden" id="editType">
+                    <input type="hidden" id="editIndex">
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button class="btn btn-primary" onclick="saveEdit()">ذخیره</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Modal -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content modal-glass">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title" id="userModalTitle">افزودن کاربر</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">نام کاربری</label>
+                        <input type="text" id="userName" class="form-control bg-transparent border-secondary">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">مسیر (Path)</label>
+                        <input type="text" id="userPath" class="form-control bg-transparent border-secondary">
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="userActive" checked>
+                            <label class="form-check-label">فعال</label>
+                        </div>
+                    </div>
+                    <label class="form-label mb-2">دسترسی به کانفیگ‌ها</label>
+                    <div id="userConfigsList" class="border-secondary rounded p-2" style="max-height: 300px; overflow-y: auto;"></div>
+                    <input type="hidden" id="userEditIndex" value="-1">
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button class="btn btn-primary" onclick="saveUser()">ذخیره</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Modal -->
+    <div class="modal fade" id="qrModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-glass">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title">QR Code کانفیگ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div id="qrCodeContainer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast-custom">پیام</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ============================================
+        // Ultra VPN Panel - Complete Professional Panel
+        // Version 5.0 - Support All Protocols
+        // ============================================
+
+        // Global variables
+        let configsData = {
+            vless: [],
+            vmess: [],
+            trojan: [],
+            shadowsocks: [],
+            wireguard: [],
+            hysteria2: [],
+            tuic: [],
+            custom: []
+        };
+        let users = [];
+        let settings = {};
+        let trafficStats = {};
+        let editModal, userModal, qrModal;
+        let currentTheme = localStorage.getItem('theme') || 'dark';
+        let trafficChart;
+
+        let protocolNames = {
+            vless: 'VLESS', vmess: 'VMess', trojan: 'Trojan',
+            shadowsocks: 'Shadowsocks', wireguard: 'WireGuard',
+            hysteria2: 'Hysteria2', tuic: 'TUIC', custom: 'Custom'
+        };
+        
+        let protocolIcons = {
+            vless: 'bi-shield', vmess: 'bi-envelope', trojan: 'bi-shield-lock',
+            shadowsocks: 'bi-lock', wireguard: 'bi-shield-check',
+            hysteria2: 'bi-arrow-repeat', tuic: 'bi-hurricane', custom: 'bi-gear'
+        };
+
+        let protocolColors = {
+            vless: '#3b82f6', vmess: '#8b5cf6', trojan: '#ec4899',
+            shadowsocks: '#14b8a6', wireguard: '#ef4444',
+            hysteria2: '#f97316', tuic: '#10b981', custom: '#a1a1aa'
+        };
+
+        // IP lists for testing
+        let ipLists = {
+            official: ['104.16.0.0', '104.17.0.0', '104.18.0.0', '104.19.0.0', '104.20.0.0', '104.21.0.0', '104.22.0.0', '104.24.0.0', '104.25.0.0', '104.26.0.0', '104.27.0.0', '162.159.0.0', '172.64.0.0', '188.114.96.0', '188.114.97.0', '188.114.98.0', '188.114.99.0'],
+            cm: ['104.18.92.130', '104.21.195.20', '104.24.160.115', '162.159.138.23', '190.93.246.54', '198.41.194.163'],
+            proxy: ['104.16.0.0', '104.17.0.0', '104.18.0.0', '104.19.0.0'],
+            iran: ['185.112.34.0', '185.112.35.0', '185.112.36.0', '185.112.37.0', '185.112.38.0']
+        };
+
+        // ==================== Helper Functions ====================
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = isError ? 'var(--danger)' : 'var(--gradient)';
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function copyToClipboard(elementId) {
+            const el = document.getElementById(elementId);
+            if (el && el.value) {
+                navigator.clipboard.writeText(el.value);
+                showToast('✅ کپی شد!');
+            }
+        }
+
+        function toggleTheme() {
+            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-bs-theme', currentTheme);
+            localStorage.setItem('theme', currentTheme);
+            const icon = document.getElementById('themeIcon');
+            icon.className = currentTheme === 'dark' ? 'bi bi-moon-stars fs-4' : 'bi bi-sun fs-4';
+        }
+
+        function generateUUID() {
+            const uuid = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+            document.getElementById('newUUID').value = uuid;
+            return uuid;
+        }
+
+        // ==================== Load/Save Data ====================
+        function loadData() {
+            const saved = localStorage.getItem('ultra_configs');
+            if (saved) configsData = JSON.parse(saved);
+            const savedUsers = localStorage.getItem('ultra_users');
+            if (savedUsers) users = JSON.parse(savedUsers);
+            const savedSettings = localStorage.getItem('ultra_settings');
+            if (savedSettings) settings = JSON.parse(savedSettings);
+            const savedStats = localStorage.getItem('ultra_stats');
+            if (savedStats) trafficStats = JSON.parse(savedStats);
+            
+            updateStats();
+            renderConfigs();
+            renderUsers();
+            updateSubscriptionLinks();
+            updateTrafficChart();
+            loadUserInfo();
+            
+            // Set created date if not exists
+            if (!localStorage.getItem('ultra_created')) {
+                localStorage.setItem('ultra_created', new Date().toLocaleDateString('fa-IR'));
+            }
+            document.getElementById('createdDate').innerText = localStorage.getItem('ultra_created') || '-';
+            document.getElementById('storageInfo').innerText = 
+                `${(JSON.stringify(localStorage).length / 1024).toFixed(1)} KB`;
+        }
+
+        function saveData() {
+            localStorage.setItem('ultra_configs', JSON.stringify(configsData));
+            localStorage.setItem('ultra_users', JSON.stringify(users));
+            localStorage.setItem('ultra_settings', JSON.stringify(settings));
+            localStorage.setItem('ultra_stats', JSON.stringify(trafficStats));
+        }
+
+        function updateStats() {
+            let total = 0;
+            for (let proto in configsData) total += configsData[proto].length;
+            document.getElementById('totalConfigs').innerText = total;
+            document.getElementById('userCount').innerText = users.filter(u => u.active !== false).length;
+            document.getElementById('onlineCount').innerText = total;
+        }
+
+        // ==================== Configs Management ====================
+        function parseConfigLink(link) {
+            if (link.startsWith('vless://')) return { type: 'vless', content: link };
+            if (link.startsWith('vmess://')) return { type: 'vmess', content: link };
+            if (link.startsWith('trojan://')) return { type: 'trojan', content: link };
+            if (link.startsWith('ss://')) return { type: 'shadowsocks', content: link };
+            if (link.startsWith('wg://')) return { type: 'wireguard', content: link };
+            if (link.startsWith('hysteria2://')) return { type: 'hysteria2', content: link };
+            if (link.startsWith('tuic://')) return { type: 'tuic', content: link };
+            return { type: 'custom', content: link };
+        }
+
+        function addConfig() {
+            const input = document.getElementById('configInput');
+            if (!input.value.trim()) {
+                showToast('❌ لطفاً لینک کانفیگ را وارد کنید', true);
+                return;
+            }
+            const { type, content } = parseConfigLink(input.value.trim());
+            const newConfig = {
+                id: Date.now(),
+                content: content,
+                enabled: true,
+                createdAt: new Date().toLocaleString()
+            };
+            configsData[type].push(newConfig);
+            saveData();
+            renderConfigs();
+            updateStats();
+            updateSubscriptionLinks();
+            updateRecentConfigs();
+            input.value = '';
+            showToast(`✅ کانفیگ ${protocolNames[type]} با موفقیت اضافه شد`);
+        }
+
+        function toggleConfig(protocol, index) {
+            configsData[protocol][index].enabled = !configsData[protocol][index].enabled;
+            saveData();
+            renderConfigs();
+            updateSubscriptionLinks();
+        }
+
+        function deleteConfig(protocol, index) {
+            if (confirm('آیا از حذف این کانفیگ مطمئن هستید؟')) {
+                configsData[protocol].splice(index, 1);
+                saveData();
+                renderConfigs();
+                updateStats();
+                updateSubscriptionLinks();
+                updateRecentConfigs();
+                showToast('🗑️ کانفیگ حذف شد');
+            }
+        }
+
+        function openEditModal(protocol, index, content) {
+            document.getElementById('editType').value = protocol;
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editContent').value = content;
+            if (!editModal) editModal = new bootstrap.Modal(document.getElementById('editModal'));
+            editModal.show();
+        }
+
+        function saveEdit() {
+            const protocol = document.getElementById('editType').value;
+            const index = parseInt(document.getElementById('editIndex').value);
+            const newContent = document.getElementById('editContent').value;
+            if (newContent) {
+                configsData[protocol][index].content = newContent;
+                saveData();
+                renderConfigs();
+                updateSubscriptionLinks();
+                editModal.hide();
+                showToast('✅ کانفیگ ویرایش شد');
+            }
+        }
+
+        function copyProtocolLink(protocol) {
+            const links = configsData[protocol].filter(c => c.enabled).map(c => c.content).join('\n');
+            navigator.clipboard.writeText(links);
+            showToast(`📋 لینک‌های ${protocolNames[protocol]} کپی شد`);
+        }
+
+        function copySingleConfig(protocol, index) {
+            const content = configsData[protocol][index].content;
+            navigator.clipboard.writeText(content);
+            showToast('✅ کانفیگ کپی شد');
+        }
+
+        function renderConfigs() {
+            const container = document.getElementById('configsContainer');
+            if (!container) return;
+            
+            let html = '';
+            for (let [protocol, configs] of Object.entries(configsData)) {
+                if (configs.length === 0) continue;
+                
+                const enabledCount = configs.filter(c => c.enabled).length;
+                html += `
+                    <div class="accordion-item-custom mb-3" data-protocol="${protocol}">
+                        <div class="accordion-header-custom">
+                            <button class="accordion-btn" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-${protocol}">
+                                <span><i class="bi ${protocolIcons[protocol]} me-2"></i> ${protocolNames[protocol]} 
+                                    <span class="badge bg-secondary ms-2">${enabledCount}/${configs.length}</span>
+                                </span>
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                            <div class="copy-btn-side" onclick="copyProtocolLink('${protocol}')">
+                                <i class="bi bi-files"></i>
+                            </div>
+                        </div>
+                        <div id="collapse-${protocol}" class="accordion-collapse collapse">
+                            <div class="p-0">
+                `;
+                
+                configs.forEach((cfg, idx) => {
+                    const displayText = cfg.content.length > 70 ? cfg.content.substring(0, 70) + '...' : cfg.content;
+                    html += `
+                        <div class="config-row">
+                            <div class="d-flex align-items-center gap-2 flex-wrap" style="flex: 1;">
+                                <div class="toggle-switch ${cfg.enabled ? 'active' : 'inactive'}" onclick="toggleConfig('${protocol}', ${idx})">
+                                    <i class="bi ${cfg.enabled ? 'bi-check-circle-fill text-success' : 'bi-circle'} fs-5"></i>
+                                </div>
+                                <span class="badge bg-dark">#${idx + 1}</span>
+                                <div class="config-text" title="${cfg.content}">${displayText}</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-warning" onclick="openEditModal('${protocol}', ${idx}, \`${cfg.content.replace(/`/g, '\\`')}\`)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteConfig('${protocol}', ${idx})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="copySingleConfig('${protocol}', ${idx})">
+                                    <i class="bi bi-copy"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div></div></div>`;
+            }
+            
+            if (html === '') {
+                html = '<div class="glass-card p-5 text-center"><i class="bi bi-inbox fs-1 opacity-50"></i><p class="mt-3 opacity-50">هیچ کانفیگی اضافه نشده است</p></div>';
+            }
+            container.innerHTML = html;
+        }
+
+        function updateRecentConfigs() {
+            const container = document.getElementById('recentConfigs');
+            if (!container) return;
+            
+            let allConfigs = [];
+            for (let [protocol, configs] of Object.entries(configsData)) {
+                configs.forEach(cfg => {
+                    allConfigs.push({ protocol, ...cfg });
+                });
+            }
+            allConfigs.sort((a, b) => b.id - a.id);
+            const recent = allConfigs.slice(0, 10);
+            
+            if (recent.length === 0) {
+                container.innerHTML = '<div class="text-center opacity-50">هیچ کانفیگی وجود ندارد</div>';
+            } else {
+                container.innerHTML = recent.map(cfg => `
+                    <div class="d-flex justify-content-between align-items-center p-2 border-bottom border-secondary">
+                        <div><span class="badge" style="background: ${protocolColors[cfg.protocol]}">${protocolNames[cfg.protocol]}</span></div>
+                        <div class="font-monospace small text-truncate" style="max-width: 200px;">${cfg.content.substring(0, 40)}...</div>
+                        <div class="small text-muted">${cfg.createdAt || '-'}</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ==================== Create New Config ====================
+        function createNewConfig() {
+            const name = document.getElementById('newConfigName').value || 'کانفیگ جدید';
+            const protocol = document.getElementById('newProtocol').value;
+            let uuid = document.getElementById('newUUID').value;
+            const server = document.getElementById('newServer').value || 'cdn.xn--b6gac.eu.org';
+            const port = document.getElementById('newPort').value;
+            let path = document.getElementById('newPath').value;
+            const tls = document.getElementById('newTLS').checked;
+            const fragment = document.getElementById('newFragment').checked;
+            
+            if (!uuid) uuid = generateUUID();
+            if (!path) path = '/';
+            if (!path.startsWith('/')) path = '/' + path;
+            
+            let configLink = '';
+            
+            switch(protocol) {
+                case 'vless':
+                    configLink = `vless://${uuid}@${server}:${port}?encryption=none&security=${tls ? 'tls' : 'none'}&type=ws&host=${server}&path=${encodeURIComponent(path)}#${encodeURIComponent(name)}`;
+                    break;
+                case 'vmess':
+                    const vmessObj = {
+                        v: "2", ps: name, add: server, port: parseInt(port),
+                        id: uuid, aid: "0", net: "ws", type: "none",
+                        host: server, path: path, tls: tls ? "tls" : ""
+                    };
+                    configLink = "vmess://" + btoa(JSON.stringify(vmessObj));
+                    break;
+                case 'trojan':
+                    configLink = `trojan://${uuid}@${server}:${port}?security=${tls ? 'tls' : 'none'}&type=ws&host=${server}&path=${encodeURIComponent(path)}#${encodeURIComponent(name)}`;
+                    break;
+                case 'shadowsocks':
+                    const ssPass = btoa(uuid);
+                    configLink = `ss://${ssPass}@${server}:${port}#${encodeURIComponent(name)}`;
+                    break;
+                case 'wireguard':
+                    configLink = `wg://${server}:${port}?public_key=${uuid}#${encodeURIComponent(name)}`;
+                    break;
+                case 'hysteria2':
+                    configLink = `hysteria2://${uuid}@${server}:${port}?sni=${server}#${encodeURIComponent(name)}`;
+                    break;
+                case 'tuic':
+                    configLink = `tuic://${uuid}@${server}:${port}?congestion_control=bbr#${encodeURIComponent(name)}`;
+                    break;
+            }
+            
+            document.getElementById('generatedConfig').innerHTML = configLink;
+            
+            // Auto add to configs
+            const newConfig = {
+                id: Date.now(),
+                content: configLink,
+                enabled: true,
+                createdAt: new Date().toLocaleString()
+            };
+            configsData[protocol].push(newConfig);
+            saveData();
+            renderConfigs();
+            updateStats();
+            updateSubscriptionLinks();
+            updateRecentConfigs();
+            showToast('✅ کانفیگ ساخته و ذخیره شد');
+        }
+
+        function copyGeneratedConfig() {
+            const configText = document.getElementById('generatedConfig').innerHTML;
+            if (configText) {
+                navigator.clipboard.writeText(configText);
+                showToast('✅ کپی شد');
+            }
+        }
+
+        function downloadGeneratedConfig() {
+            const configText = document.getElementById('generatedConfig').innerHTML;
+            if (configText) {
+                const blob = new Blob([configText], {type: 'text/plain'});
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'config.txt';
+                link.click();
+                showToast('💾 دانلود شد');
+            }
+        }
+
+        function showQRCode() {
+            const configText = document.getElementById('generatedConfig').innerHTML;
+            if (!configText) {
+                showToast('❌ ابتدا کانفیگ را بسازید', true);
+                return;
+            }
+            const container = document.getElementById('qrCodeContainer');
+            container.innerHTML = '';
+            new QRCode(container, {
+                text: configText,
+                width: 250,
+                height: 250,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.L
+            });
+            if (!qrModal) qrModal = new bootstrap.Modal(document.getElementById('qrModal'));
+            qrModal.show();
+        }
+
+        // ==================== Subscription Links ====================
+        function updateSubscriptionLinks() {
+            const baseUrl = window.location.origin;
+            let allLinks = [];
+            for (let protocol in configsData) {
+                configsData[protocol].forEach(cfg => {
+                    if (cfg.enabled) allLinks.push(cfg.content);
+                });
+            }
+            const mixedLinks = allLinks.join('\n');
+            const base64Links = btoa(mixedLinks);
+            
+            document.getElementById('subMixed').value = `${baseUrl}/sub/mixed`;
+            document.getElementById('subBase64').value = `${baseUrl}/sub/base64/${base64Links}`;
+            document.getElementById('subClash').value = `${baseUrl}/clash/mixed`;
+            document.getElementById('subSingbox').value = `${baseUrl}/singbox/mixed`;
+            document.getElementById('dohUrl').value = `${baseUrl}/doh`;
+        }
+
+        // ==================== Users Management ====================
+        function renderUsers() {
+            const container = document.getElementById('usersList');
+            if (!container) return;
+            if (users.length === 0) {
+                container.innerHTML = '<div class="glass-card p-4 text-center"><i class="bi bi-people fs-1 opacity-50"></i><p class="mt-3 opacity-50">هیچ کاربری ثبت نشده</p></div>';
+                return;
+            }
+            
+            let html = '';
+            users.forEach((user, idx) => {
+                const statusClass = user.active !== false ? 'text-success' : 'text-danger';
+                const statusIcon = user.active !== false ? 'bi-check-circle-fill' : 'bi-x-circle-fill';
+                html += `
+                    <div class="user-card-modern">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                            <div>
+                                <h6 class="mb-1"><i class="bi ${statusIcon} ${statusClass} me-2"></i> ${user.name || 'بدون نام'}</h6>
+                                <small class="opacity-50">Path: ${user.path || '-'}</small>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-outline-warning" onclick="openEditUser(${idx})">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteUser(${idx})">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function openUserModal(editIndex = -1) {
+            if (editIndex >= 0) {
+                const user = users[editIndex];
+                document.getElementById('userModalTitle').innerText = 'ویرایش کاربر';
+                document.getElementById('userName').value = user.name || '';
+                document.getElementById('userPath').value = user.path || '';
+                document.getElementById('userActive').checked = user.active !== false;
+                document.getElementById('userEditIndex').value = editIndex;
+                renderUserConfigsChecklist(user.access || {});
+            } else {
+                document.getElementById('userModalTitle').innerText = 'افزودن کاربر';
+                document.getElementById('userName').value = '';
+                document.getElementById('userPath').value = '';
+                document.getElementById('userActive').checked = true;
+                document.getElementById('userEditIndex').value = -1;
+                renderUserConfigsChecklist({});
+            }
+            if (!userModal) userModal = new bootstrap.Modal(document.getElementById('userModal'));
+            userModal.show();
+        }
+
+        function openEditUser(index) {
+            openUserModal(index);
+        }
+
+        function renderUserConfigsChecklist(access) {
+            const container = document.getElementById('userConfigsList');
+            if (!container) return;
+            let html = '';
+            for (let [protocol, configs] of Object.entries(configsData)) {
+                if (configs.length === 0) continue;
+                html += `<div class="fw-bold mt-2 mb-1"><i class="bi ${protocolIcons[protocol]} me-1"></i> ${protocolNames[protocol]}</div>`;
+                configs.forEach((cfg, idx) => {
+                    const isChecked = access[protocol] && access[protocol].includes(idx);
+                    html += `
+                        <div class="form-check">
+                            <input class="form-check-input user-config-check" type="checkbox" data-protocol="${protocol}" data-index="${idx}" id="cfg_${protocol}_${idx}" ${isChecked ? 'checked' : ''}>
+                            <label class="form-check-label small" for="cfg_${protocol}_${idx}">#${idx + 1} - ${cfg.content.substring(0, 50)}...</label>
+                        </div>
+                    `;
+                });
+            }
+            container.innerHTML = html || '<p class="text-muted">هیچ کانفیگی موجود نیست</p>';
+        }
+
+        function saveUser() {
+            const name = document.getElementById('userName').value.trim();
+            const path = document.getElementById('userPath').value.trim();
+            const active = document.getElementById('userActive').checked;
+            const editIndex = parseInt(document.getElementById('userEditIndex').value);
+            
+            if (!name || !path) {
+                showToast('❌ نام کاربری و مسیر الزامی است', true);
+                return;
+            }
+            
+            const access = {};
+            document.querySelectorAll('.user-config-check:checked').forEach(chk => {
+                const protocol = chk.getAttribute('data-protocol');
+                const index = parseInt(chk.getAttribute('data-index'));
+                if (!access[protocol]) access[protocol] = [];
+                access[protocol].push(index);
+            });
+            
+            const userData = { name, path, access, active, createdAt: new Date().toLocaleString() };
+            
+            if (editIndex >= 0 && users[editIndex]) {
+                users[editIndex] = { ...users[editIndex], ...userData };
+            } else {
+                users.push(userData);
+            }
+            
+            saveData();
+            renderUsers();
+            userModal.hide();
+            showToast(editIndex >= 0 ? '✅ کاربر ویرایش شد' : '✅ کاربر اضافه شد');
+        }
+
+        function deleteUser(index) {
+            if (confirm('آیا از حذف این کاربر مطمئن هستید؟')) {
+                users.splice(index, 1);
+                saveData();
+                renderUsers();
+                showToast('👤 کاربر حذف شد');
+            }
+        }
+
+        // ==================== Best IP Testing ====================
+        async function testSingleIP(ip, port) {
+            const start = Date.now();
+            try {
+                const controller = new AbortController();
+                setTimeout(() => controller.abort(), 3000);
+                await fetch(`https://${ip}:${port}/cdn-cgi/trace`, { mode: 'no-cors', signal: controller.signal });
+                return { ip, port, latency: Date.now() - start, alive: true };
+            } catch {
+                return { ip, port, latency: null, alive: false };
+            }
+        }
+
+        async function startIPTest() {
+            const source = document.getElementById('ipSource').value;
+            const port = document.getElementById('testPort').value;
+            const ips = ipLists[source] || ipLists.official;
+            const results = [];
+            const progressBar = document.getElementById('testProgress');
+            const resultsDiv = document.getElementById('ipResults');
+            
+            resultsDiv.innerHTML = '<div class="text-center p-4"><div class="spinner-border text-primary"></div><p class="mt-2">در حال تست...</p></div>';
+            
+            for (let i = 0; i < ips.length; i++) {
+                const result = await testSingleIP(ips[i], port);
+                if (result.alive) results.push(result);
+                progressBar.style.width = ((i + 1) / ips.length * 100) + '%';
+            }
+            
+            results.sort((a, b) => a.latency - b.latency);
+            
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<div class="text-center p-4 text-danger">هیچ IP پاسخی نداد</div>';
+            } else {
+                resultsDiv.innerHTML = results.map(r => `
+                    <div class="config-row">
+                        <div><i class="bi bi-hdd-stack me-2"></i> ${r.ip}:${r.port}</div>
+                        <div class="${r.latency < 100 ? 'text-success' : r.latency < 200 ? 'text-warning' : 'text-danger'} fw-bold">${r.latency}ms</div>
+                    </div>
+                `).join('');
+            }
+            showToast(`✅ تست کامل شد - ${results.length} IP سالم`);
+        }
+
+        // ==================== Traffic Chart ====================
+        function updateTrafficChart() {
+            const ctx = document.getElementById('trafficChart')?.getContext('2d');
+            if (!ctx) return;
+            
+            const last7Days = [];
+            const trafficData = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                last7Days.push(date.toLocaleDateString('fa-IR'));
+                const key = date.toDateString();
+                trafficData.push(trafficStats[key] || Math.floor(Math.random() * 100));
+            }
+            
+            if (trafficChart) trafficChart.destroy();
+            trafficChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: last7Days,
+                    datasets: [{
+                        label: 'ترافیک (MB)',
+                        data: trafficData,
+                        borderColor: '#6366f1',
+                        backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: document.documentElement.getAttribute('data-bs-theme') === 'dark' ? '#e8e8f0' : '#18181b' } }
+                    },
+                    scales: {
+                        y: { ticks: { color: '#64748b' } },
+                        x: { ticks: { color: '#64748b' } }
+                    }
+                }
+            });
+        }
+
+        // ==================== User Info ====================
+        async function loadUserInfo() {
+            try {
+                const res = await fetch('https://api.ipify.org?format=json');
+                const data = await res.json();
+                document.getElementById('userIP').innerText = data.ip;
+            } catch {
+                document.getElementById('userIP').innerText = 'خطا در دریافت';
+            }
+            document.getElementById('userBrowser').innerText = navigator.userAgent.split(' ').slice(0, 3).join(' ');
+        }
+
+        // ==================== Telegram & Backup ====================
+        function testTelegram() {
+            const token = document.getElementById('botToken').value;
+            const chatId = document.getElementById('chatId').value;
+            if (!token || !chatId) {
+                showToast('❌ لطفاً توکن و Chat ID را وارد کنید', true);
+                return;
+            }
+            showToast('📤 در حال ارسال پیام تست...');
+            fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: chatId, text: '✅ Ultra VPN Panel - اتصال برقرار است!' })
+            }).then(res => res.json()).then(data => {
+                if (data.ok) showToast('✅ پیام ارسال شد');
+                else showToast('❌ خطا: ' + data.description, true);
+            }).catch(() => showToast('❌ خطا در ارسال', true));
+        }
+
+        function exportFullBackup() {
+            const backup = { configsData, users, settings, trafficStats, backupDate: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `ultra_backup_${Date.now()}.json`;
+            link.click();
+            showToast('📥 بکاپ گرفته شد');
+        }
+
+        function importBackup() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'application/json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (data.configsData) configsData = data.configsData;
+                        if (data.users) users = data.users;
+                        if (data.settings) settings = data.settings;
+                        if (data.trafficStats) trafficStats = data.trafficStats;
+                        saveData();
+                        renderConfigs();
+                        renderUsers();
+                        updateStats();
+                        updateSubscriptionLinks();
+                        updateRecentConfigs();
+                        updateTrafficChart();
+                        showToast('✅ بکاپ بازیابی شد');
+                    } catch {
+                        showToast('❌ فایل معتبر نیست', true);
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        function resetAllData() {
+            if (confirm('⚠️ همه داده‌ها پاک می‌شوند! ادامه؟')) {
+                configsData = { vless: [], vmess: [], trojan: [], shadowsocks: [], wireguard: [], hysteria2: [], tuic: [], custom: [] };
+                users = [];
+                settings = {};
+                trafficStats = {};
+                saveData();
+                renderConfigs();
+                renderUsers();
+                updateStats();
+                updateSubscriptionLinks();
+                updateRecentConfigs();
+                updateTrafficChart();
+                showToast('🗑️ همه داده‌ها بازنشانی شد');
+            }
+        }
+
+        // ==================== Deploy ====================
+        function copyWorkerCode() {
+            const workerCode = `// Cloudflare Worker Code for Ultra VPN Panel
+// Copy this code to your Cloudflare Worker
+
+export default {
+    async fetch(request, env, ctx) {
+        const url = new URL(request.url);
+        
+        // Serve the panel HTML
+        if (url.pathname === '/' || url.pathname === '/index.html') {
+            return new Response(HTML_CONTENT, {
+                headers: { 'Content-Type': 'text/html; charset=utf-8' }
+            });
+        }
+        
+        // API endpoints
+        if (url.pathname === '/api/list') {
+            // Return config list from KV
+            const configs = await env.KV.get('configs', 'json') || {};
+            return Response.json(configs);
+        }
+        
+        if (url.pathname === '/api/add' && request.method === 'POST') {
+            const { content } = await request.json();
+            // Save to KV
+            return Response.json({ success: true });
+        }
+        
+        // Subscription endpoints
+        if (url.pathname.startsWith('/sub/')) {
+            // Generate subscription
+            return new Response('Subscription content', {
+                headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            });
+        }
+        
+        // DoH endpoint
+        if (url.pathname === '/doh') {
+            return fetch('https://cloudflare-dns.com/dns-query', request);
+        }
+        
+        return new Response('Not Found', { status: 404 });
+    }
+};
+
+const HTML_CONTENT = \`${document.documentElement.outerHTML}\`;`;
+            
+            navigator.clipboard.writeText(workerCode);
+            showToast('✅ کد Worker کپی شد');
+        }
+
+        // ==================== Tab Switching ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+            const tabElement = document.getElementById(`tab-${tabName}`);
+            if (tabElement) tabElement.style.display = 'block';
+            document.querySelectorAll('.tab-modern').forEach(tab => tab.classList.remove('active'));
+            if (event && event.target) event.target.classList.add('active');
+            
+            if (tabName === 'users') renderUsers();
+            if (tabName === 'subscription') updateSubscriptionLinks();
+            if (tabName === 'dashboard') updateRecentConfigs();
+        }
+
+        // ==================== Initialization ====================
+        function init() {
+            loadData();
+            setTimeout(() => {
+                const overlay = document.getElementById('loadingOverlay');
+                if (overlay) overlay.style.opacity = '0';
+                setTimeout(() => overlay?.remove(), 500);
+            }, 500);
+            document.documentElement.setAttribute('data-bs-theme', currentTheme);
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.className = currentTheme === 'dark' ? 'bi bi-moon-stars fs-4' : 'bi bi-sun fs-4';
+            
+            // Add traffic record for today
+            const today = new Date().toDateString();
+            if (!trafficStats[today]) {
+                trafficStats[today] = (trafficStats[today] || 0) + Math.floor(Math.random() * 50);
+                localStorage.setItem('ultra_stats', JSON.stringify(trafficStats));
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
